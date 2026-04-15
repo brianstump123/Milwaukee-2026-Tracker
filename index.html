@@ -1,4 +1,21 @@
-import { useState, useEffect, useCallback } from "react";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>USAT Milwaukee Nationals 2026 — Supplier Tracker</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; padding: 0; background: #f3f4f6; font-family: system-ui, -apple-system, sans-serif; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
 
 const STORAGE_KEY = "usat_mkemkw_2026_tracker";
 
@@ -29,26 +46,10 @@ const DEFAULT_DATA = {
         { rank: 4, name: "Noble Catering & Events", address: "400 E Wisconsin Ave Ste 102, Milwaukee, WI 53202", distance: "< 0.5 mi", phone: "(414) 988-1554", website: "", email: "", rating: "4.7/5 (36 reviews)", eventExp: "Yes — corporate and event catering", pricing: "Contact for quote", whyRanked: "Closest caterer to the venue; solid ratings; corporate event experience.", caution: "One detailed review noted food quality issues and service timing problems at a large event. Worth discussing large-scale event protocols.", selected: false },
       ],
     },
-    {
-      id: "food_snacks", name: "🍎 Snacks", status: "NOT_STARTED", notes: "",
-      budget2026: "", spent2025: "", budget2025: "",
-      suppliers: [],
-    },
-    {
-      id: "food_vip", name: "⭐ VIP Food", status: "NOT_STARTED", notes: "",
-      budget2026: "", spent2025: "", budget2025: "",
-      suppliers: [],
-    },
-    {
-      id: "food_lunch", name: "🥗 Lunch", status: "NOT_STARTED", notes: "",
-      budget2026: "", spent2025: "", budget2025: "",
-      suppliers: [],
-    },
-    {
-      id: "food_dinner", name: "🍽️ Dinner", status: "NOT_STARTED", notes: "",
-      budget2026: "", spent2025: "", budget2025: "",
-      suppliers: [],
-    },
+    { id: "food_snacks", name: "🍎 Snacks", status: "NOT_STARTED", notes: "", budget2026: "", spent2025: "", budget2025: "", suppliers: [] },
+    { id: "food_vip", name: "⭐ VIP Food", status: "NOT_STARTED", notes: "", budget2026: "", spent2025: "", budget2025: "", suppliers: [] },
+    { id: "food_lunch", name: "🥗 Lunch", status: "NOT_STARTED", notes: "", budget2026: "", spent2025: "", budget2025: "", suppliers: [] },
+    { id: "food_dinner", name: "🍽️ Dinner", status: "NOT_STARTED", notes: "", budget2026: "", spent2025: "", budget2025: "", suppliers: [] },
     {
       id: "water", name: "💧 Water", status: "RESEARCHING", notes: "",
       budget2026: "", spent2025: "", budget2025: "",
@@ -60,15 +61,14 @@ const DEFAULT_DATA = {
         { rank: 5, name: "Century Springs", address: "2959 N 112th St, Wauwatosa, WI 53222", distance: "~8 mi", phone: "(800) 825-7873", website: "centurysprings.com", email: "", rating: "4.8/5 (6 reviews)", eventExp: "Unknown — regional water supplier; reviews mention fast fulfillment", pricing: "Contact for quote", whyRanked: "Close to venue, high rating, fast fulfillment noted in reviews.", caution: "Low review count — vet for event-scale bulk delivery before committing.", selected: false },
       ],
     },
-    {
-      id: "las", name: "🏕️ LAS (Tents/Barricades/Tables/Chairs/Etc.)", status: "NOT_STARTED", notes: "",
-      budget2026: "", spent2025: "", budget2025: "", suppliers: []
-    },
+    { id: "las", name: "🏕️ LAS (Tents/Barricades/Tables/Chairs/Etc.)", status: "NOT_STARTED", notes: "", budget2026: "", spent2025: "", budget2025: "", suppliers: [] },
     { id: "portos", name: "🚽 Portable Restrooms", status: "CONTRACTED", notes: "", budget2026: "", spent2025: "", budget2025: "", suppliers: [] },
     { id: "sound", name: "🔊 Sound", status: "CONTRACTED", notes: "", budget2026: "", spent2025: "", budget2025: "", suppliers: [] },
     { id: "power", name: "⚡ Power", status: "CONTRACTED", notes: "", budget2026: "", spent2025: "", budget2025: "", suppliers: [] },
   ]
 };
+
+const foodIds = ["food_breakfast", "food_snacks", "food_vip", "food_lunch", "food_dinner"];
 
 function deepMerge(defaults, saved) {
   if (!saved) return defaults;
@@ -106,8 +106,7 @@ function fmt(val) {
 }
 
 function BudgetBar({ budget, spent }) {
-  const b = parseMoney(budget);
-  const s = parseMoney(spent);
+  const b = parseMoney(budget), s = parseMoney(spent);
   if (b === null && s === null) return null;
   const pct = b && s ? Math.min((s / b) * 100, 100) : null;
   const over = b && s && s > b;
@@ -115,7 +114,7 @@ function BudgetBar({ budget, spent }) {
     <div style={{ marginTop: 6 }}>
       {pct !== null && (
         <div style={{ height: 6, background: "#e5e7eb", borderRadius: 4, overflow: "hidden" }}>
-          <div style={{ height: "100%", width: `${pct}%`, background: over ? "#dc2626" : "#2563eb", borderRadius: 4, transition: "width 0.3s" }} />
+          <div style={{ height: "100%", width: `${pct}%`, background: over ? "#dc2626" : "#2563eb", borderRadius: 4 }} />
         </div>
       )}
       {over && <div style={{ fontSize: 11, color: "#dc2626", fontWeight: 600, marginTop: 3 }}>⚠️ Over budget by {fmt(s - b)}</div>}
@@ -123,7 +122,7 @@ function BudgetBar({ budget, spent }) {
   );
 }
 
-export default function App() {
+function App() {
   const [data, setData] = useState(null);
   const [activeTab, setActiveTab] = useState("ice");
   const [expandedSupplier, setExpandedSupplier] = useState(null);
@@ -136,41 +135,23 @@ export default function App() {
   const [editDraft, setEditDraft] = useState({});
 
   useEffect(() => {
-    (async () => {
-      try {
-        const result = await window.storage.get(STORAGE_KEY);
-        let saved = result ? JSON.parse(result.value) : null;
-        if (saved) {
-          // Migrate: remove old "food" category, replace with split food categories
-          const hasOldFood = saved.categories?.some(c => c.id === "food");
-          const hasArctic = saved.categories?.find(c => c.id === "ice")?.suppliers?.some(s => s.name === "Arctic Glacier Premium Ice");
-          if (hasOldFood || hasArctic) {
-            saved = {
-              ...saved,
-              categories: [
-                ...saved.categories.filter(c => c.id !== "food" && c.id !== "ice"),
-              ]
-            };
-            // Re-merge with defaults to pick up new categories in correct order
-            saved = null;
-          }
-        }
-        setData(deepMerge(DEFAULT_DATA, saved));
-      } catch {
-        setData(DEFAULT_DATA);
-      }
-    })();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const saved = raw ? JSON.parse(raw) : null;
+      setData(deepMerge(DEFAULT_DATA, saved));
+    } catch {
+      setData(DEFAULT_DATA);
+    }
   }, []);
 
-  const persist = useCallback(async (newData) => {
+  const persist = useCallback((newData) => {
     setSaveStatus("saving");
     try {
-      const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 5000));
-      await Promise.race([window.storage.set(STORAGE_KEY, JSON.stringify(newData)), timeout]);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(newData));
       setSaveStatus("saved");
       setTimeout(() => setSaveStatus("idle"), 2000);
-    } catch (e) {
-      setSaveStatus(e.message === "timeout" ? "timeout" : "error");
+    } catch {
+      setSaveStatus("error");
     }
   }, []);
 
@@ -183,294 +164,226 @@ export default function App() {
   }, [persist]);
 
   const exportCSV = () => {
-    const rows = [["Category", "2025 Budget", "2025 Spent", "2026 Budget", "Rank", "Company", "Distance", "Phone", "Website", "Email", "Rating", "Event Experience", "Pricing", "Status", "Selected", "Caution"]];
+    const rows = [["Category","2025 Budget","2025 Spent","2026 Budget","Rank","Company","Distance","Phone","Website","Email","Rating","Event Experience","Pricing","Status","Selected","Caution"]];
     data.categories.forEach(cat => {
-      if (cat.suppliers.length === 0) {
+      if (!cat.suppliers.length) {
         rows.push([cat.name, cat.budget2025, cat.spent2025, cat.budget2026, "", "", "", "", "", "", "", "", "", STATUS[cat.status].label, "", ""]);
       } else {
-        cat.suppliers.forEach(s => {
-          rows.push([cat.name, cat.budget2025, cat.spent2025, cat.budget2026, s.rank, s.name, s.distance, s.phone, s.website, s.email, s.rating, s.eventExp, s.pricing, STATUS[cat.status].label, s.selected ? "Yes" : "No", s.caution]);
-        });
+        cat.suppliers.forEach(s => rows.push([cat.name, cat.budget2025, cat.spent2025, cat.budget2026, s.rank, s.name, s.distance, s.phone, s.website, s.email, s.rating, s.eventExp, s.pricing, STATUS[cat.status].label, s.selected ? "Yes" : "No", s.caution]));
       }
     });
     const csv = rows.map(r => r.map(c => `"${(c||"").replace(/"/g,'""')}"`).join(",")).join("\n");
-    const a = document.createElement("a"); a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
-    a.download = "USAT_Milwaukee_2026_Suppliers.csv"; a.click();
+    const a = document.createElement("a");
+    a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+    a.download = "USAT_Milwaukee_2026_Suppliers.csv";
+    a.click();
   };
 
-  if (!data) return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 200, fontFamily: "system-ui", color: "#6b7280" }}>
-      Loading your saved data…
-    </div>
-  );
+  if (!data) return <div style={{ display:"flex", alignItems:"center", justifyContent:"center", height:200, color:"#6b7280" }}>Loading…</div>;
 
   const activeCategory = data.categories.find(c => c.id === activeTab);
-  const blankSupplier = { rank: (activeCategory.suppliers.length + 1), name: "", address: "", distance: "", phone: "", website: "", email: "", rating: "", eventExp: "", pricing: "", whyRanked: "", caution: "None identified", selected: false };
+  const blankSupplier = { rank: activeCategory.suppliers.length + 1, name:"", address:"", distance:"", phone:"", website:"", email:"", rating:"", eventExp:"", pricing:"", whyRanked:"", caution:"None identified", selected: false };
+  const totalBudget = data.categories.reduce((s,c) => s + (parseMoney(c.budget2026)||0), 0);
+  const totalSpent2025 = data.categories.reduce((s,c) => s + (parseMoney(c.spent2025)||0), 0);
+  const totalBudget2025 = data.categories.reduce((s,c) => s + (parseMoney(c.budget2025)||0), 0);
 
-  const totalBudget = data.categories.reduce((sum, c) => sum + (parseMoney(c.budget2026) || 0), 0);
-  const totalSpent2025 = data.categories.reduce((sum, c) => sum + (parseMoney(c.spent2025) || 0), 0);
-  const totalBudget2025 = data.categories.reduce((sum, c) => sum + (parseMoney(c.budget2025) || 0), 0);
+  const nonFoodCats = data.categories.filter(c => !foodIds.includes(c.id));
+  const foodCats = data.categories.filter(c => foodIds.includes(c.id));
 
-  // Group food categories for visual separation in tabs
-  const foodIds = ["food_breakfast", "food_snacks", "food_vip", "food_lunch", "food_dinner"];
+  const TabBtn = ({ c }) => {
+    const s = STATUS[c.status], active = activeTab === c.id, isFood = foodIds.includes(c.id);
+    return (
+      <button onClick={() => { setActiveTab(c.id); setExpandedSupplier(null); setAddingSupplier(false); }}
+        style={{ padding:"8px 14px", borderRadius:8, border: active ? `2px solid ${isFood ? "#d97706" : "#2563eb"}` : "2px solid #e5e7eb", background: active ? (isFood ? "#fffbeb" : "#eff6ff") : "#fff", fontWeight: active ? 700 : 500, fontSize:13, cursor:"pointer", color: active ? (isFood ? "#92400e" : "#1d4ed8") : "#374151", whiteSpace:"nowrap", marginBottom:4 }}>
+        {c.name} <span style={{ marginLeft:5, fontSize:10, padding:"1px 6px", borderRadius:10, background:s.bg, color:s.color, fontWeight:600 }}>{s.label}</span>
+      </button>
+    );
+  };
 
   return (
-    <div style={{ fontFamily: "system-ui, sans-serif", maxWidth: 880, margin: "0 auto", padding: "16px" }}>
-      <div style={{ background: "linear-gradient(135deg, #1e3a5f, #2563eb)", borderRadius: 12, padding: "20px 24px", marginBottom: 20, color: "#fff" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 10 }}>
+    <div style={{ fontFamily:"system-ui, sans-serif", maxWidth:900, margin:"0 auto", padding:16 }}>
+
+      {/* Header */}
+      <div style={{ background:"linear-gradient(135deg,#1e3a5f,#2563eb)", borderRadius:12, padding:"20px 24px", marginBottom:20, color:"#fff" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", flexWrap:"wrap", gap:10 }}>
           <div>
-            <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 1, opacity: 0.75 }}>USA Triathlon</div>
-            <div style={{ fontSize: 22, fontWeight: 700, marginTop: 2 }}>Milwaukee Nationals 2026</div>
-            <div style={{ fontSize: 13, opacity: 0.85, marginTop: 4 }}>📍 1010 N. Lincoln Memorial Drive, Milwaukee, WI 53202</div>
+            <div style={{ fontSize:11, textTransform:"uppercase", letterSpacing:1, opacity:0.75 }}>USA Triathlon</div>
+            <div style={{ fontSize:22, fontWeight:700, marginTop:2 }}>Milwaukee Nationals 2026</div>
+            <div style={{ fontSize:13, opacity:0.85, marginTop:4 }}>📍 1010 N. Lincoln Memorial Drive, Milwaukee, WI 53202</div>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
-            <button onClick={exportCSV} style={{ padding: "7px 14px", background: "rgba(255,255,255,0.2)", color: "#fff", border: "1px solid rgba(255,255,255,0.4)", borderRadius: 8, fontSize: 12, cursor: "pointer", fontWeight: 600 }}>⬇️ Export CSV</button>
-            <div style={{ fontSize: 11, opacity: 0.75 }}>
-              {saveStatus === "saving" && "💾 Saving…"}
-              {saveStatus === "saved" && "✅ Saved"}
-              {saveStatus === "error" && "⚠️ Save failed — try again"}
-              {saveStatus === "timeout" && "⚠️ Save timed out — changes may not persist"}
-              {saveStatus === "idle" && "🔒 Auto-saves your changes"}
+          <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:6 }}>
+            <button onClick={exportCSV} style={{ padding:"7px 14px", background:"rgba(255,255,255,0.2)", color:"#fff", border:"1px solid rgba(255,255,255,0.4)", borderRadius:8, fontSize:12, cursor:"pointer", fontWeight:600 }}>⬇️ Export CSV</button>
+            <div style={{ fontSize:11, opacity:0.75 }}>
+              {saveStatus==="saving"&&"💾 Saving…"}{saveStatus==="saved"&&"✅ Saved"}{saveStatus==="error"&&"⚠️ Save failed"}{saveStatus==="idle"&&"💾 Auto-saves to browser"}
             </div>
           </div>
         </div>
 
         {(totalBudget > 0 || totalSpent2025 > 0 || totalBudget2025 > 0) && (
-          <div style={{ marginTop: 14, display: "flex", gap: 12, flexWrap: "wrap" }}>
-            {totalBudget2025 > 0 && <div style={{ background: "rgba(255,255,255,0.12)", borderRadius: 8, padding: "8px 14px" }}>
-              <div style={{ fontSize: 10, opacity: 0.75, textTransform: "uppercase", letterSpacing: 0.5 }}>2025 Budget</div>
-              <div style={{ fontSize: 18, fontWeight: 700, marginTop: 2 }}>{fmt(totalBudget2025)}</div>
-            </div>}
-            {totalSpent2025 > 0 && <div style={{ background: "rgba(255,255,255,0.12)", borderRadius: 8, padding: "8px 14px" }}>
-              <div style={{ fontSize: 10, opacity: 0.75, textTransform: "uppercase", letterSpacing: 0.5 }}>2025 Actual Spent</div>
-              <div style={{ fontSize: 18, fontWeight: 700, marginTop: 2 }}>{fmt(totalSpent2025)}</div>
-              {totalBudget2025 > 0 && <div style={{ fontSize: 11, opacity: 0.8, marginTop: 2, color: totalSpent2025 <= totalBudget2025 ? "#86efac" : "#fca5a5" }}>{totalSpent2025 <= totalBudget2025 ? "✓ Under budget" : "⚠ Over budget"}</div>}
-            </div>}
-            {totalBudget > 0 && <div style={{ background: "rgba(255,255,255,0.12)", borderRadius: 8, padding: "8px 14px" }}>
-              <div style={{ fontSize: 10, opacity: 0.75, textTransform: "uppercase", letterSpacing: 0.5 }}>2026 Budget</div>
-              <div style={{ fontSize: 18, fontWeight: 700, marginTop: 2 }}>{fmt(totalBudget)}</div>
-            </div>}
-            {totalBudget > 0 && totalSpent2025 > 0 && <div style={{ background: "rgba(255,255,255,0.12)", borderRadius: 8, padding: "8px 14px" }}>
-              <div style={{ fontSize: 10, opacity: 0.75, textTransform: "uppercase", letterSpacing: 0.5 }}>YoY (Spent → Budget)</div>
-              <div style={{ fontSize: 18, fontWeight: 700, marginTop: 2, color: totalBudget >= totalSpent2025 ? "#86efac" : "#fca5a5" }}>
-                {totalBudget >= totalSpent2025 ? "+" : ""}{fmt(totalBudget - totalSpent2025)}
-              </div>
-            </div>}
+          <div style={{ marginTop:14, display:"flex", gap:12, flexWrap:"wrap" }}>
+            {totalBudget2025 > 0 && <div style={{ background:"rgba(255,255,255,0.12)", borderRadius:8, padding:"8px 14px" }}><div style={{ fontSize:10, opacity:0.75, textTransform:"uppercase" }}>2025 Budget</div><div style={{ fontSize:18, fontWeight:700 }}>{fmt(totalBudget2025)}</div></div>}
+            {totalSpent2025 > 0 && <div style={{ background:"rgba(255,255,255,0.12)", borderRadius:8, padding:"8px 14px" }}><div style={{ fontSize:10, opacity:0.75, textTransform:"uppercase" }}>2025 Actual Spent</div><div style={{ fontSize:18, fontWeight:700 }}>{fmt(totalSpent2025)}</div></div>}
+            {totalBudget > 0 && <div style={{ background:"rgba(255,255,255,0.12)", borderRadius:8, padding:"8px 14px" }}><div style={{ fontSize:10, opacity:0.75, textTransform:"uppercase" }}>2026 Budget</div><div style={{ fontSize:18, fontWeight:700 }}>{fmt(totalBudget)}</div></div>}
+            {totalBudget > 0 && totalSpent2025 > 0 && <div style={{ background:"rgba(255,255,255,0.12)", borderRadius:8, padding:"8px 14px" }}><div style={{ fontSize:10, opacity:0.75, textTransform:"uppercase" }}>YoY Change</div><div style={{ fontSize:18, fontWeight:700, color: totalBudget>=totalSpent2025?"#86efac":"#fca5a5" }}>{totalBudget>=totalSpent2025?"+":""}{fmt(totalBudget-totalSpent2025)}</div></div>}
           </div>
         )}
 
-        <div style={{ marginTop: 14, display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div style={{ marginTop:14, display:"flex", gap:8, flexWrap:"wrap" }}>
           {data.categories.map(c => {
             const s = STATUS[c.status];
-            const dot = s.color === "#16a34a" ? "#86efac" : s.color === "#d97706" ? "#fcd34d" : s.color === "#2563eb" ? "#93c5fd" : "#d1d5db";
-            return (
-              <div key={c.id} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "rgba(255,255,255,0.15)", color: "#fff" }}>
-                {c.name.split(" ")[0]} <span style={{ color: dot }}>●</span> {s.label}
-              </div>
-            );
+            const dot = s.color==="#16a34a"?"#86efac":s.color==="#d97706"?"#fcd34d":s.color==="#2563eb"?"#93c5fd":"#d1d5db";
+            return <div key={c.id} style={{ fontSize:11, padding:"3px 10px", borderRadius:20, background:"rgba(255,255,255,0.15)", color:"#fff" }}>{c.name.split(" ")[0]} <span style={{ color:dot }}>●</span> {s.label}</div>;
           })}
         </div>
       </div>
 
       {/* Tabs */}
-      <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 16 }}>
-        {/* Non-food tabs first */}
-        {data.categories.filter(c => !foodIds.includes(c.id)).map(c => {
-          const s = STATUS[c.status]; const active = activeTab === c.id;
-          return (
-            <button key={c.id} onClick={() => { setActiveTab(c.id); setExpandedSupplier(null); setAddingSupplier(false); }}
-              style={{ padding: "8px 14px", borderRadius: 8, border: active ? "2px solid #2563eb" : "2px solid #e5e7eb", background: active ? "#eff6ff" : "#fff", fontWeight: active ? 700 : 500, fontSize: 13, cursor: "pointer", color: active ? "#1d4ed8" : "#374151", whiteSpace: "nowrap" }}>
-              {c.name} <span style={{ marginLeft: 5, fontSize: 10, padding: "1px 6px", borderRadius: 10, background: s.bg, color: s.color, fontWeight: 600 }}>{s.label}</span>
-            </button>
-          );
-        })}
-
-        {/* Food group label + tabs */}
-        <div style={{ width: "100%", marginTop: 8, marginBottom: 2 }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: "#6b7280", textTransform: "uppercase", letterSpacing: 0.5 }}>🍽️ Food Categories</span>
+      <div style={{ display:"flex", gap:4, flexWrap:"wrap", marginBottom:16 }}>
+        {nonFoodCats.map(c => <TabBtn key={c.id} c={c} />)}
+        <div style={{ width:"100%", marginTop:8, marginBottom:2 }}>
+          <span style={{ fontSize:11, fontWeight:700, color:"#6b7280", textTransform:"uppercase", letterSpacing:0.5 }}>🍽️ Food Categories</span>
         </div>
-        {data.categories.filter(c => foodIds.includes(c.id)).map(c => {
-          const s = STATUS[c.status]; const active = activeTab === c.id;
-          return (
-            <button key={c.id} onClick={() => { setActiveTab(c.id); setExpandedSupplier(null); setAddingSupplier(false); }}
-              style={{ padding: "8px 14px", borderRadius: 8, border: active ? "2px solid #d97706" : "2px solid #e5e7eb", background: active ? "#fffbeb" : "#fff", fontWeight: active ? 700 : 500, fontSize: 13, cursor: "pointer", color: active ? "#92400e" : "#374151", whiteSpace: "nowrap" }}>
-              {c.name} <span style={{ marginLeft: 5, fontSize: 10, padding: "1px 6px", borderRadius: 10, background: s.bg, color: s.color, fontWeight: 600 }}>{s.label}</span>
-            </button>
-          );
-        })}
+        {foodCats.map(c => <TabBtn key={c.id} c={c} />)}
       </div>
 
       {activeCategory && (
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, flexWrap: "wrap" }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: "#374151" }}>Status:</span>
-            {Object.entries(STATUS).map(([key, val]) => (
-              <button key={key} onClick={() => update(d => ({ ...d, categories: d.categories.map(c => c.id === activeTab ? { ...c, status: key } : c) }))}
-                style={{ padding: "4px 12px", borderRadius: 20, border: activeCategory.status === key ? `2px solid ${val.color}` : "2px solid #e5e7eb", background: activeCategory.status === key ? val.bg : "#fff", color: activeCategory.status === key ? val.color : "#6b7280", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+          {/* Status */}
+          <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:16, flexWrap:"wrap" }}>
+            <span style={{ fontSize:13, fontWeight:600, color:"#374151" }}>Status:</span>
+            {Object.entries(STATUS).map(([key,val]) => (
+              <button key={key} onClick={() => update(d => ({ ...d, categories: d.categories.map(c => c.id===activeTab?{...c,status:key}:c) }))}
+                style={{ padding:"4px 12px", borderRadius:20, border: activeCategory.status===key?`2px solid ${val.color}`:"2px solid #e5e7eb", background: activeCategory.status===key?val.bg:"#fff", color: activeCategory.status===key?val.color:"#6b7280", fontSize:12, fontWeight:600, cursor:"pointer" }}>
                 {val.label}
               </button>
             ))}
           </div>
 
-          <div style={{ background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: 8, padding: "14px 16px", marginBottom: 16 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: "#0369a1", marginBottom: 10 }}>💰 Budget Tracker</div>
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}>
-              <div style={{ flex: 1, minWidth: 130 }}>
-                <label style={{ fontSize: 11, fontWeight: 600, color: "#374151", display: "block", marginBottom: 4 }}>2025 Budget</label>
-                <div style={{ position: "relative" }}>
-                  <span style={{ position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)", color: "#6b7280", fontSize: 13 }}>$</span>
-                  <input type="text" value={activeCategory.budget2025 || ""} onChange={e => update(d => ({ ...d, categories: d.categories.map(c => c.id === activeTab ? { ...c, budget2025: e.target.value } : c) }))} placeholder="e.g. 1200"
-                    style={{ width: "100%", padding: "7px 8px 7px 20px", borderRadius: 6, border: "1px solid #7dd3fc", fontSize: 13, boxSizing: "border-box", background: "#fff" }} />
-                </div>
-                {activeCategory.budget2025 && <div style={{ fontSize: 12, color: "#0369a1", marginTop: 4, fontWeight: 600 }}>{fmt(activeCategory.budget2025)}</div>}
-              </div>
-              <div style={{ flex: 1, minWidth: 130 }}>
-                <label style={{ fontSize: 11, fontWeight: 600, color: "#374151", display: "block", marginBottom: 4 }}>2025 Actual Spend</label>
-                <div style={{ position: "relative" }}>
-                  <span style={{ position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)", color: "#6b7280", fontSize: 13 }}>$</span>
-                  <input type="text" value={activeCategory.spent2025 || ""} onChange={e => update(d => ({ ...d, categories: d.categories.map(c => c.id === activeTab ? { ...c, spent2025: e.target.value } : c) }))} placeholder="e.g. 1100"
-                    style={{ width: "100%", padding: "7px 8px 7px 20px", borderRadius: 6, border: "1px solid #7dd3fc", fontSize: 13, boxSizing: "border-box", background: "#fff" }} />
-                </div>
-                {activeCategory.spent2025 && (
-                  <div style={{ fontSize: 12, marginTop: 4, fontWeight: 600, color: parseMoney(activeCategory.spent2025) > parseMoney(activeCategory.budget2025) ? "#dc2626" : "#0369a1" }}>
-                    {fmt(activeCategory.spent2025)}
-                    {parseMoney(activeCategory.budget2025) !== null && parseMoney(activeCategory.spent2025) !== null && (
-                      <span style={{ fontWeight: 400, color: parseMoney(activeCategory.spent2025) <= parseMoney(activeCategory.budget2025) ? "#16a34a" : "#dc2626", marginLeft: 6 }}>
-                        {parseMoney(activeCategory.spent2025) <= parseMoney(activeCategory.budget2025) ? `✓ ${fmt(parseMoney(activeCategory.budget2025) - parseMoney(activeCategory.spent2025))} under` : `⚠ ${fmt(parseMoney(activeCategory.spent2025) - parseMoney(activeCategory.budget2025))} over`}
-                      </span>
-                    )}
+          {/* Budget */}
+          <div style={{ background:"#f0f9ff", border:"1px solid #bae6fd", borderRadius:8, padding:"14px 16px", marginBottom:16 }}>
+            <div style={{ fontSize:12, fontWeight:700, color:"#0369a1", marginBottom:10 }}>💰 Budget Tracker</div>
+            <div style={{ display:"flex", gap:12, flexWrap:"wrap", alignItems:"flex-start" }}>
+              {[["budget2025","2025 Budget"],["spent2025","2025 Actual Spend"],["budget2026","2026 Budget"]].map(([field,label]) => (
+                <div key={field} style={{ flex:1, minWidth:130 }}>
+                  <label style={{ fontSize:11, fontWeight:600, color:"#374151", display:"block", marginBottom:4 }}>{label}</label>
+                  <div style={{ position:"relative" }}>
+                    <span style={{ position:"absolute", left:8, top:"50%", transform:"translateY(-50%)", color:"#6b7280", fontSize:13 }}>$</span>
+                    <input type="text" value={activeCategory[field]||""} onChange={e => update(d => ({ ...d, categories: d.categories.map(c => c.id===activeTab?{...c,[field]:e.target.value}:c) }))} placeholder="e.g. 1200"
+                      style={{ width:"100%", padding:"7px 8px 7px 20px", borderRadius:6, border:"1px solid #7dd3fc", fontSize:13, background:"#fff" }} />
                   </div>
-                )}
-              </div>
-              <div style={{ flex: 1, minWidth: 130 }}>
-                <label style={{ fontSize: 11, fontWeight: 600, color: "#374151", display: "block", marginBottom: 4 }}>2026 Budget</label>
-                <div style={{ position: "relative" }}>
-                  <span style={{ position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)", color: "#6b7280", fontSize: 13 }}>$</span>
-                  <input type="text" value={activeCategory.budget2026 || ""} onChange={e => update(d => ({ ...d, categories: d.categories.map(c => c.id === activeTab ? { ...c, budget2026: e.target.value } : c) }))} placeholder="e.g. 1500"
-                    style={{ width: "100%", padding: "7px 8px 7px 20px", borderRadius: 6, border: "1px solid #7dd3fc", fontSize: 13, boxSizing: "border-box", background: "#fff" }} />
+                  {activeCategory[field] && <div style={{ fontSize:12, color:"#0369a1", marginTop:4, fontWeight:600 }}>{fmt(activeCategory[field])}</div>}
                 </div>
-                {activeCategory.budget2026 && <div style={{ fontSize: 12, color: "#0369a1", marginTop: 4, fontWeight: 600 }}>{fmt(activeCategory.budget2026)}</div>}
-              </div>
-              {(parseMoney(activeCategory.spent2025) !== null && parseMoney(activeCategory.budget2026) !== null) && (
-                <div style={{ flex: 1, minWidth: 130, background: "#fff", borderRadius: 6, border: "1px solid #bae6fd", padding: "8px 12px" }}>
-                  <div style={{ fontSize: 11, color: "#6b7280", marginBottom: 4 }}>2025 Spent → 2026 Budget</div>
-                  <div style={{ fontSize: 16, fontWeight: 700, color: parseMoney(activeCategory.budget2026) >= parseMoney(activeCategory.spent2025) ? "#16a34a" : "#dc2626" }}>
-                    {parseMoney(activeCategory.budget2026) >= parseMoney(activeCategory.spent2025) ? "+" : ""}
-                    {fmt(parseMoney(activeCategory.budget2026) - parseMoney(activeCategory.spent2025))}
+              ))}
+              {parseMoney(activeCategory.spent2025)!==null && parseMoney(activeCategory.budget2026)!==null && (
+                <div style={{ flex:1, minWidth:130, background:"#fff", borderRadius:6, border:"1px solid #bae6fd", padding:"8px 12px" }}>
+                  <div style={{ fontSize:11, color:"#6b7280", marginBottom:4 }}>2025 Spent → 2026 Budget</div>
+                  <div style={{ fontSize:16, fontWeight:700, color: parseMoney(activeCategory.budget2026)>=parseMoney(activeCategory.spent2025)?"#16a34a":"#dc2626" }}>
+                    {parseMoney(activeCategory.budget2026)>=parseMoney(activeCategory.spent2025)?"+":""}{fmt(parseMoney(activeCategory.budget2026)-parseMoney(activeCategory.spent2025))}
                   </div>
-                  <div style={{ fontSize: 11, color: "#6b7280", marginTop: 1 }}>
-                    {parseMoney(activeCategory.spent2025) > 0 ? `${Math.round(((parseMoney(activeCategory.budget2026) - parseMoney(activeCategory.spent2025)) / parseMoney(activeCategory.spent2025)) * 100)}% vs 2025 actual` : ""}
-                  </div>
+                  {parseMoney(activeCategory.spent2025)>0 && <div style={{ fontSize:11, color:"#6b7280", marginTop:1 }}>{Math.round(((parseMoney(activeCategory.budget2026)-parseMoney(activeCategory.spent2025))/parseMoney(activeCategory.spent2025))*100)}% vs 2025 actual</div>}
                 </div>
               )}
             </div>
             <BudgetBar budget={activeCategory.budget2025} spent={activeCategory.spent2025} />
           </div>
 
-          <div style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 8, padding: "12px 16px", marginBottom: 16 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: "#92400e", marginBottom: 6 }}>📝 Category Notes</div>
-            {editingNotes === activeTab ? (
+          {/* Notes */}
+          <div style={{ background:"#fffbeb", border:"1px solid #fde68a", borderRadius:8, padding:"12px 16px", marginBottom:16 }}>
+            <div style={{ fontSize:12, fontWeight:700, color:"#92400e", marginBottom:6 }}>📝 Category Notes</div>
+            {editingNotes===activeTab ? (
               <div>
-                <textarea value={notesDraft} onChange={e => setNotesDraft(e.target.value)}
-                  style={{ width: "100%", minHeight: 80, padding: 8, borderRadius: 6, border: "1px solid #fcd34d", fontSize: 13, fontFamily: "inherit", boxSizing: "border-box", resize: "vertical" }} />
-                <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
-                  <button onClick={() => { update(d => ({ ...d, categories: d.categories.map(c => c.id === activeTab ? { ...c, notes: notesDraft } : c) })); setEditingNotes(null); }}
-                    style={{ padding: "5px 14px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer", fontWeight: 600 }}>Save</button>
-                  <button onClick={() => setEditingNotes(null)} style={{ padding: "5px 14px", background: "#f3f4f6", color: "#374151", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" }}>Cancel</button>
+                <textarea value={notesDraft} onChange={e => setNotesDraft(e.target.value)} style={{ width:"100%", minHeight:80, padding:8, borderRadius:6, border:"1px solid #fcd34d", fontSize:13, fontFamily:"inherit", resize:"vertical" }} />
+                <div style={{ display:"flex", gap:8, marginTop:6 }}>
+                  <button onClick={() => { update(d => ({ ...d, categories: d.categories.map(c => c.id===activeTab?{...c,notes:notesDraft}:c) })); setEditingNotes(null); }} style={{ padding:"5px 14px", background:"#2563eb", color:"#fff", border:"none", borderRadius:6, fontSize:12, cursor:"pointer", fontWeight:600 }}>Save</button>
+                  <button onClick={() => setEditingNotes(null)} style={{ padding:"5px 14px", background:"#f3f4f6", color:"#374151", border:"none", borderRadius:6, fontSize:12, cursor:"pointer" }}>Cancel</button>
                 </div>
               </div>
             ) : (
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-                <span style={{ fontSize: 13, color: "#78350f", flex: 1, whiteSpace: "pre-wrap" }}>{activeCategory.notes || "No notes yet — click Edit to add contract details, outreach status, quotes, etc."}</span>
-                <button onClick={() => { setEditingNotes(activeTab); setNotesDraft(activeCategory.notes); }}
-                  style={{ padding: "3px 10px", background: "#fff", border: "1px solid #fcd34d", borderRadius: 6, fontSize: 11, cursor: "pointer", color: "#92400e", whiteSpace: "nowrap" }}>Edit</button>
+              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:8 }}>
+                <span style={{ fontSize:13, color:"#78350f", flex:1, whiteSpace:"pre-wrap" }}>{activeCategory.notes||"No notes yet — click Edit to add contract details, outreach status, quotes, etc."}</span>
+                <button onClick={() => { setEditingNotes(activeTab); setNotesDraft(activeCategory.notes); }} style={{ padding:"3px 10px", background:"#fff", border:"1px solid #fcd34d", borderRadius:6, fontSize:11, cursor:"pointer", color:"#92400e", whiteSpace:"nowrap" }}>Edit</button>
               </div>
             )}
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {activeCategory.suppliers.length === 0 && !addingSupplier && (
-              <div style={{ textAlign: "center", padding: "40px 20px", color: "#9ca3af", background: "#f9fafb", borderRadius: 10, border: "1px dashed #d1d5db" }}>
-                <div style={{ fontSize: 32, marginBottom: 8 }}>📋</div>
-                <div style={{ fontWeight: 600, color: "#6b7280" }}>No suppliers yet</div>
-                <div style={{ fontSize: 13, marginTop: 4 }}>Add your contracted vendor details or research new suppliers below.</div>
+          {/* Suppliers */}
+          <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
+            {activeCategory.suppliers.length===0 && !addingSupplier && (
+              <div style={{ textAlign:"center", padding:"40px 20px", color:"#9ca3af", background:"#f9fafb", borderRadius:10, border:"1px dashed #d1d5db" }}>
+                <div style={{ fontSize:32, marginBottom:8 }}>📋</div>
+                <div style={{ fontWeight:600, color:"#6b7280" }}>No suppliers yet</div>
+                <div style={{ fontSize:13, marginTop:4 }}>Add your contracted vendor details or research new suppliers below.</div>
               </div>
             )}
 
             {activeCategory.suppliers.map(s => {
               const key = `${activeTab}-${s.rank}`;
-              const isExpanded = expandedSupplier === key;
-              const isEditing = editingSupplier === key;
+              const isExpanded = expandedSupplier===key, isEditing = editingSupplier===key;
               return (
-                <div key={s.rank} style={{ border: s.selected ? "2px solid #2563eb" : "1px solid #e5e7eb", borderRadius: 10, background: s.selected ? "#eff6ff" : "#fff", overflow: "hidden" }}>
-                  <div style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: 12, cursor: "pointer" }}
-                    onClick={() => !isEditing && setExpandedSupplier(isExpanded ? null : key)}>
-                    <div style={{ width: 28, height: 28, borderRadius: "50%", background: "#1e3a5f", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700, flexShrink: 0 }}>{s.rank}</div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: 15, color: "#111827" }}>{s.name || <em style={{ color: "#9ca3af" }}>Unnamed supplier</em>}</div>
-                      <div style={{ fontSize: 12, color: "#6b7280", marginTop: 1 }}>{s.distance && `📍 ${s.distance}`}{s.distance && s.rating && " · "}{s.rating && `⭐ ${s.rating}`}</div>
+                <div key={s.rank} style={{ border: s.selected?"2px solid #2563eb":"1px solid #e5e7eb", borderRadius:10, background: s.selected?"#eff6ff":"#fff", overflow:"hidden" }}>
+                  <div style={{ padding:"14px 16px", display:"flex", alignItems:"center", gap:12, cursor:"pointer" }} onClick={() => !isEditing && setExpandedSupplier(isExpanded?null:key)}>
+                    <div style={{ width:28, height:28, borderRadius:"50%", background:"#1e3a5f", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:700, flexShrink:0 }}>{s.rank}</div>
+                    <div style={{ flex:1, minWidth:0 }}>
+                      <div style={{ fontWeight:700, fontSize:15, color:"#111827" }}>{s.name||<em style={{ color:"#9ca3af" }}>Unnamed supplier</em>}</div>
+                      <div style={{ fontSize:12, color:"#6b7280", marginTop:1 }}>{s.distance&&`📍 ${s.distance}`}{s.distance&&s.rating&&" · "}{s.rating&&`⭐ ${s.rating}`}</div>
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }} onClick={e => e.stopPropagation()}>
-                      <button onClick={() => update(d => ({ ...d, categories: d.categories.map(c => c.id === activeTab ? { ...c, suppliers: c.suppliers.map(sup => sup.rank === s.rank ? { ...sup, selected: !sup.selected } : sup) } : c) }))}
-                        style={{ padding: "4px 12px", borderRadius: 20, fontSize: 11, fontWeight: 700, cursor: "pointer", background: s.selected ? "#2563eb" : "#f3f4f6", color: s.selected ? "#fff" : "#6b7280", border: s.selected ? "none" : "1px solid #d1d5db" }}>
-                        {s.selected ? "✓ Selected" : "Select"}
+                    <div style={{ display:"flex", alignItems:"center", gap:8 }} onClick={e => e.stopPropagation()}>
+                      <button onClick={() => update(d => ({ ...d, categories: d.categories.map(c => c.id===activeTab?{...c,suppliers:c.suppliers.map(sup=>sup.rank===s.rank?{...sup,selected:!sup.selected}:sup)}:c) }))}
+                        style={{ padding:"4px 12px", borderRadius:20, fontSize:11, fontWeight:700, cursor:"pointer", background:s.selected?"#2563eb":"#f3f4f6", color:s.selected?"#fff":"#6b7280", border:s.selected?"none":"1px solid #d1d5db" }}>
+                        {s.selected?"✓ Selected":"Select"}
                       </button>
-                      <button onClick={() => { setEditingSupplier(isEditing ? null : key); setEditDraft({ ...s }); setExpandedSupplier(null); }}
-                        style={{ padding: "4px 10px", borderRadius: 6, fontSize: 11, cursor: "pointer", background: isEditing ? "#fee2e2" : "#f3f4f6", color: isEditing ? "#dc2626" : "#6b7280", border: "1px solid #e5e7eb" }}>
-                        {isEditing ? "✕ Cancel" : "✏️ Edit"}
+                      <button onClick={() => { setEditingSupplier(isEditing?null:key); setEditDraft({...s}); setExpandedSupplier(null); }}
+                        style={{ padding:"4px 10px", borderRadius:6, fontSize:11, cursor:"pointer", background:isEditing?"#fee2e2":"#f3f4f6", color:isEditing?"#dc2626":"#6b7280", border:"1px solid #e5e7eb" }}>
+                        {isEditing?"✕ Cancel":"✏️ Edit"}
                       </button>
-                      <span style={{ fontSize: 16, color: "#9ca3af" }}>{isExpanded ? "▲" : "▼"}</span>
+                      <span style={{ fontSize:16, color:"#9ca3af" }}>{isExpanded?"▲":"▼"}</span>
                     </div>
                   </div>
 
                   {isEditing && (
-                    <div style={{ borderTop: "1px solid #e5e7eb", padding: "16px", background: "#f8faff" }}>
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                        {[["name","Company Name"],["address","Address"],["distance","Distance"],["phone","Phone"],["website","Website"],["email","Email"],["rating","Rating"],["eventExp","Event Experience"],["pricing","Pricing Notes"]].map(([field, label]) => (
-                          <div key={field} style={{ gridColumn: field === "address" || field === "eventExp" || field === "pricing" ? "1 / -1" : "auto" }}>
-                            <label style={{ fontSize: 11, fontWeight: 600, color: "#374151", display: "block", marginBottom: 3 }}>{label}</label>
-                            <input value={editDraft[field] || ""} onChange={e => setEditDraft(p => ({ ...p, [field]: e.target.value }))}
-                              style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid #d1d5db", fontSize: 13, boxSizing: "border-box" }} />
+                    <div style={{ borderTop:"1px solid #e5e7eb", padding:16, background:"#f8faff" }}>
+                      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
+                        {[["name","Company Name"],["address","Address"],["distance","Distance"],["phone","Phone"],["website","Website"],["email","Email"],["rating","Rating"],["eventExp","Event Experience"],["pricing","Pricing Notes"]].map(([field,label]) => (
+                          <div key={field} style={{ gridColumn: field==="address"||field==="eventExp"||field==="pricing"?"1/-1":"auto" }}>
+                            <label style={{ fontSize:11, fontWeight:600, color:"#374151", display:"block", marginBottom:3 }}>{label}</label>
+                            <input value={editDraft[field]||""} onChange={e => setEditDraft(p=>({...p,[field]:e.target.value}))} style={{ width:"100%", padding:"6px 8px", borderRadius:6, border:"1px solid #d1d5db", fontSize:13 }} />
                           </div>
                         ))}
-                        {[["whyRanked","Why Ranked Here"],["caution","Caution Notes"]].map(([field, label]) => (
-                          <div key={field} style={{ gridColumn: "1 / -1" }}>
-                            <label style={{ fontSize: 11, fontWeight: 600, color: "#374151", display: "block", marginBottom: 3 }}>{label}</label>
-                            <textarea value={editDraft[field] || ""} onChange={e => setEditDraft(p => ({ ...p, [field]: e.target.value }))}
-                              style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid #d1d5db", fontSize: 13, boxSizing: "border-box", resize: "vertical", minHeight: 60, fontFamily: "inherit" }} />
+                        {[["whyRanked","Why Ranked Here"],["caution","Caution Notes"]].map(([field,label]) => (
+                          <div key={field} style={{ gridColumn:"1/-1" }}>
+                            <label style={{ fontSize:11, fontWeight:600, color:"#374151", display:"block", marginBottom:3 }}>{label}</label>
+                            <textarea value={editDraft[field]||""} onChange={e => setEditDraft(p=>({...p,[field]:e.target.value}))} style={{ width:"100%", padding:"6px 8px", borderRadius:6, border:"1px solid #d1d5db", fontSize:13, resize:"vertical", minHeight:60, fontFamily:"inherit" }} />
                           </div>
                         ))}
                       </div>
-                      <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                        <button onClick={() => { update(d => ({ ...d, categories: d.categories.map(c => c.id === activeTab ? { ...c, suppliers: c.suppliers.map(sup => sup.rank === s.rank ? { ...editDraft } : sup) } : c) })); setEditingSupplier(null); }}
-                          style={{ padding: "6px 16px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontSize: 13, cursor: "pointer", fontWeight: 600 }}>Save Changes</button>
-                        <button onClick={() => { update(d => ({ ...d, categories: d.categories.map(c => c.id === activeTab ? { ...c, suppliers: c.suppliers.filter(sup => sup.rank !== s.rank).map((sup, i) => ({ ...sup, rank: i + 1 })) } : c) })); setEditingSupplier(null); }}
-                          style={{ padding: "6px 16px", background: "#fee2e2", color: "#dc2626", border: "1px solid #fca5a5", borderRadius: 6, fontSize: 13, cursor: "pointer", fontWeight: 600 }}>🗑 Remove</button>
+                      <div style={{ display:"flex", gap:8, marginTop:12 }}>
+                        <button onClick={() => { update(d => ({ ...d, categories: d.categories.map(c => c.id===activeTab?{...c,suppliers:c.suppliers.map(sup=>sup.rank===s.rank?{...editDraft}:sup)}:c) })); setEditingSupplier(null); }} style={{ padding:"6px 16px", background:"#2563eb", color:"#fff", border:"none", borderRadius:6, fontSize:13, cursor:"pointer", fontWeight:600 }}>Save Changes</button>
+                        <button onClick={() => { update(d => ({ ...d, categories: d.categories.map(c => c.id===activeTab?{...c,suppliers:c.suppliers.filter(sup=>sup.rank!==s.rank).map((sup,i)=>({...sup,rank:i+1}))}:c) })); setEditingSupplier(null); }} style={{ padding:"6px 16px", background:"#fee2e2", color:"#dc2626", border:"1px solid #fca5a5", borderRadius:6, fontSize:13, cursor:"pointer", fontWeight:600 }}>🗑 Remove</button>
                       </div>
                     </div>
                   )}
 
                   {isExpanded && !isEditing && (
-                    <div style={{ borderTop: "1px solid #e5e7eb", padding: "14px 16px", background: "#f9fafb" }}>
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px 20px", fontSize: 13 }}>
-                        <div><span style={{ color: "#6b7280" }}>📞 Phone:</span> <strong>{s.phone || "—"}</strong></div>
-                        <div><span style={{ color: "#6b7280" }}>🌐 Website:</span> <strong>{s.website || "—"}</strong></div>
-                        <div><span style={{ color: "#6b7280" }}>📧 Email:</span> <strong>{s.email || "Not listed"}</strong></div>
-                        <div><span style={{ color: "#6b7280" }}>📍 Address:</span> <strong>{s.address || "—"}</strong></div>
-                        <div style={{ gridColumn: "1/-1" }}><span style={{ color: "#6b7280" }}>🏅 Event Experience:</span> <strong>{s.eventExp || "—"}</strong></div>
-                        <div style={{ gridColumn: "1/-1" }}><span style={{ color: "#6b7280" }}>💰 Pricing:</span> <strong>{s.pricing || "—"}</strong></div>
-                        {s.whyRanked && <div style={{ gridColumn: "1/-1", background: "#fff", borderRadius: 6, padding: "8px 10px", border: "1px solid #e5e7eb" }}>
-                          <div style={{ fontSize: 11, fontWeight: 700, color: "#374151", marginBottom: 4 }}>WHY RANKED HERE</div>
-                          <div style={{ color: "#374151" }}>{s.whyRanked}</div>
+                    <div style={{ borderTop:"1px solid #e5e7eb", padding:"14px 16px", background:"#f9fafb" }}>
+                      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"10px 20px", fontSize:13 }}>
+                        <div><span style={{ color:"#6b7280" }}>📞 Phone:</span> <strong>{s.phone||"—"}</strong></div>
+                        <div><span style={{ color:"#6b7280" }}>🌐 Website:</span> <strong>{s.website||"—"}</strong></div>
+                        <div><span style={{ color:"#6b7280" }}>📧 Email:</span> <strong>{s.email||"Not listed"}</strong></div>
+                        <div><span style={{ color:"#6b7280" }}>📍 Address:</span> <strong>{s.address||"—"}</strong></div>
+                        <div style={{ gridColumn:"1/-1" }}><span style={{ color:"#6b7280" }}>🏅 Event Experience:</span> <strong>{s.eventExp||"—"}</strong></div>
+                        <div style={{ gridColumn:"1/-1" }}><span style={{ color:"#6b7280" }}>💰 Pricing:</span> <strong>{s.pricing||"—"}</strong></div>
+                        {s.whyRanked && <div style={{ gridColumn:"1/-1", background:"#fff", borderRadius:6, padding:"8px 10px", border:"1px solid #e5e7eb" }}>
+                          <div style={{ fontSize:11, fontWeight:700, color:"#374151", marginBottom:4 }}>WHY RANKED HERE</div>
+                          <div style={{ color:"#374151" }}>{s.whyRanked}</div>
                         </div>}
-                        {s.caution && s.caution !== "None identified" ? (
-                          <div style={{ gridColumn: "1/-1", background: "#fff7ed", borderRadius: 6, padding: "8px 10px", border: "1px solid #fed7aa" }}>
-                            <div style={{ fontSize: 11, fontWeight: 700, color: "#c2410c", marginBottom: 4 }}>⚠️ CAUTION</div>
-                            <div style={{ color: "#9a3412" }}>{s.caution}</div>
+                        {s.caution && s.caution!=="None identified" ? (
+                          <div style={{ gridColumn:"1/-1", background:"#fff7ed", borderRadius:6, padding:"8px 10px", border:"1px solid #fed7aa" }}>
+                            <div style={{ fontSize:11, fontWeight:700, color:"#c2410c", marginBottom:4 }}>⚠️ CAUTION</div>
+                            <div style={{ color:"#9a3412" }}>{s.caution}</div>
                           </div>
                         ) : (
-                          <div style={{ gridColumn: "1/-1", background: "#f0fdf4", borderRadius: 6, padding: "6px 10px", border: "1px solid #bbf7d0" }}>
-                            <span style={{ fontSize: 12, color: "#15803d", fontWeight: 600 }}>✅ No caution flags identified</span>
+                          <div style={{ gridColumn:"1/-1", background:"#f0fdf4", borderRadius:6, padding:"6px 10px", border:"1px solid #bbf7d0" }}>
+                            <span style={{ fontSize:12, color:"#15803d", fontWeight:600 }}>✅ No caution flags identified</span>
                           </div>
                         )}
                       </div>
@@ -481,65 +394,57 @@ export default function App() {
             })}
 
             {addingSupplier ? (
-              <div style={{ border: "2px dashed #2563eb", borderRadius: 10, padding: 16, background: "#f8faff" }}>
-                <div style={{ fontWeight: 700, fontSize: 14, color: "#1d4ed8", marginBottom: 12 }}>➕ Add New Supplier</div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                  {[["name","Company Name *"],["address","Address"],["distance","Distance from Venue"],["phone","Phone"],["website","Website"],["email","Email"],["rating","Rating"],["eventExp","Event Experience"],["pricing","Pricing Notes"]].map(([field, label]) => (
-                    <div key={field} style={{ gridColumn: field === "address" || field === "eventExp" || field === "pricing" ? "1 / -1" : "auto" }}>
-                      <label style={{ fontSize: 11, fontWeight: 600, color: "#374151", display: "block", marginBottom: 3 }}>{label}</label>
-                      <input value={newSupplier[field] || ""} onChange={e => setNewSupplier(p => ({ ...p, [field]: e.target.value }))}
-                        style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid #d1d5db", fontSize: 13, boxSizing: "border-box" }} />
+              <div style={{ border:"2px dashed #2563eb", borderRadius:10, padding:16, background:"#f8faff" }}>
+                <div style={{ fontWeight:700, fontSize:14, color:"#1d4ed8", marginBottom:12 }}>➕ Add New Supplier</div>
+                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
+                  {[["name","Company Name *"],["address","Address"],["distance","Distance from Venue"],["phone","Phone"],["website","Website"],["email","Email"],["rating","Rating"],["eventExp","Event Experience"],["pricing","Pricing Notes"]].map(([field,label]) => (
+                    <div key={field} style={{ gridColumn: field==="address"||field==="eventExp"||field==="pricing"?"1/-1":"auto" }}>
+                      <label style={{ fontSize:11, fontWeight:600, color:"#374151", display:"block", marginBottom:3 }}>{label}</label>
+                      <input value={newSupplier[field]||""} onChange={e => setNewSupplier(p=>({...p,[field]:e.target.value}))} style={{ width:"100%", padding:"6px 8px", borderRadius:6, border:"1px solid #d1d5db", fontSize:13 }} />
                     </div>
                   ))}
-                  {[["whyRanked","Why Ranked Here"],["caution","Caution Notes"]].map(([field, label]) => (
-                    <div key={field} style={{ gridColumn: "1 / -1" }}>
-                      <label style={{ fontSize: 11, fontWeight: 600, color: "#374151", display: "block", marginBottom: 3 }}>{label}</label>
-                      <textarea value={newSupplier[field] || ""} onChange={e => setNewSupplier(p => ({ ...p, [field]: e.target.value }))}
-                        style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid #d1d5db", fontSize: 13, boxSizing: "border-box", resize: "vertical", minHeight: 60, fontFamily: "inherit" }} />
+                  {[["whyRanked","Why Ranked Here"],["caution","Caution Notes"]].map(([field,label]) => (
+                    <div key={field} style={{ gridColumn:"1/-1" }}>
+                      <label style={{ fontSize:11, fontWeight:600, color:"#374151", display:"block", marginBottom:3 }}>{label}</label>
+                      <textarea value={newSupplier[field]||""} onChange={e => setNewSupplier(p=>({...p,[field]:e.target.value}))} style={{ width:"100%", padding:"6px 8px", borderRadius:6, border:"1px solid #d1d5db", fontSize:13, resize:"vertical", minHeight:60, fontFamily:"inherit" }} />
                     </div>
                   ))}
                 </div>
-                <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+                <div style={{ display:"flex", gap:8, marginTop:12 }}>
                   <button onClick={() => {
                     if (!newSupplier.name) return;
-                    const nextRank = activeCategory.suppliers.length + 1;
-                    update(d => ({ ...d, categories: d.categories.map(c => c.id === activeTab ? { ...c, suppliers: [...c.suppliers, { ...blankSupplier, ...newSupplier, rank: nextRank, selected: false }] } : c) }));
+                    update(d => ({ ...d, categories: d.categories.map(c => c.id===activeTab?{...c,suppliers:[...c.suppliers,{...blankSupplier,...newSupplier,rank:activeCategory.suppliers.length+1,selected:false}]}:c) }));
                     setNewSupplier({}); setAddingSupplier(false);
-                  }} style={{ padding: "6px 16px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontSize: 13, cursor: "pointer", fontWeight: 600 }}>Add Supplier</button>
-                  <button onClick={() => { setNewSupplier({}); setAddingSupplier(false); }}
-                    style={{ padding: "6px 16px", background: "#f3f4f6", color: "#374151", border: "none", borderRadius: 6, fontSize: 13, cursor: "pointer" }}>Cancel</button>
+                  }} style={{ padding:"6px 16px", background:"#2563eb", color:"#fff", border:"none", borderRadius:6, fontSize:13, cursor:"pointer", fontWeight:600 }}>Add Supplier</button>
+                  <button onClick={() => { setNewSupplier({}); setAddingSupplier(false); }} style={{ padding:"6px 16px", background:"#f3f4f6", color:"#374151", border:"none", borderRadius:6, fontSize:13, cursor:"pointer" }}>Cancel</button>
                 </div>
               </div>
             ) : (
-              <button onClick={() => setAddingSupplier(true)}
-                style={{ padding: "10px", border: "2px dashed #d1d5db", borderRadius: 10, background: "#f9fafb", color: "#6b7280", fontSize: 13, cursor: "pointer", fontWeight: 600, width: "100%" }}>
+              <button onClick={() => setAddingSupplier(true)} style={{ padding:10, border:"2px dashed #d1d5db", borderRadius:10, background:"#f9fafb", color:"#6b7280", fontSize:13, cursor:"pointer", fontWeight:600, width:"100%" }}>
                 ➕ Add Supplier to {activeCategory.name}
               </button>
             )}
           </div>
 
+          {/* Quick Summary */}
           {activeCategory.suppliers.length > 0 && (
-            <div style={{ marginTop: 24 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "#374151", marginBottom: 8 }}>Quick Summary</div>
-              <div style={{ overflowX: "auto" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
-                  <thead>
-                    <tr style={{ background: "#1e3a5f", color: "#fff" }}>
-                      {["#", "Company", "Distance", "Rating", "Phone", "Website", "Status"].map(h => (
-                        <th key={h} style={{ padding: "8px 10px", textAlign: "left", whiteSpace: "nowrap" }}>{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
+            <div style={{ marginTop:24 }}>
+              <div style={{ fontSize:13, fontWeight:700, color:"#374151", marginBottom:8 }}>Quick Summary</div>
+              <div style={{ overflowX:"auto" }}>
+                <table style={{ width:"100%", borderCollapse:"collapse", fontSize:12 }}>
+                  <thead><tr style={{ background:"#1e3a5f", color:"#fff" }}>
+                    {["#","Company","Distance","Rating","Phone","Website","Status"].map(h => <th key={h} style={{ padding:"8px 10px", textAlign:"left", whiteSpace:"nowrap" }}>{h}</th>)}
+                  </tr></thead>
                   <tbody>
-                    {activeCategory.suppliers.map((s, i) => (
-                      <tr key={s.rank} style={{ background: i % 2 === 0 ? "#f9fafb" : "#fff", borderBottom: "1px solid #e5e7eb" }}>
-                        <td style={{ padding: "7px 10px", fontWeight: 700 }}>{s.rank}</td>
-                        <td style={{ padding: "7px 10px", fontWeight: 600, color: s.selected ? "#2563eb" : "#111827" }}>{s.name}{s.selected ? " ✓" : ""}</td>
-                        <td style={{ padding: "7px 10px", color: "#6b7280" }}>{s.distance}</td>
-                        <td style={{ padding: "7px 10px" }}>{s.rating}</td>
-                        <td style={{ padding: "7px 10px", color: "#2563eb" }}>{s.phone}</td>
-                        <td style={{ padding: "7px 10px", color: "#2563eb" }}>{s.website || "—"}</td>
-                        <td style={{ padding: "7px 10px" }}>{s.selected ? <span style={{ color: "#16a34a", fontWeight: 700 }}>Selected</span> : <span style={{ color: "#9ca3af" }}>—</span>}</td>
+                    {activeCategory.suppliers.map((s,i) => (
+                      <tr key={s.rank} style={{ background:i%2===0?"#f9fafb":"#fff", borderBottom:"1px solid #e5e7eb" }}>
+                        <td style={{ padding:"7px 10px", fontWeight:700 }}>{s.rank}</td>
+                        <td style={{ padding:"7px 10px", fontWeight:600, color:s.selected?"#2563eb":"#111827" }}>{s.name}{s.selected?" ✓":""}</td>
+                        <td style={{ padding:"7px 10px", color:"#6b7280" }}>{s.distance}</td>
+                        <td style={{ padding:"7px 10px" }}>{s.rating}</td>
+                        <td style={{ padding:"7px 10px", color:"#2563eb" }}>{s.phone}</td>
+                        <td style={{ padding:"7px 10px", color:"#2563eb" }}>{s.website||"—"}</td>
+                        <td style={{ padding:"7px 10px" }}>{s.selected?<span style={{ color:"#16a34a", fontWeight:700 }}>Selected</span>:<span style={{ color:"#9ca3af" }}>—</span>}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -548,56 +453,40 @@ export default function App() {
             </div>
           )}
 
-          <div style={{ marginTop: 24 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#374151", marginBottom: 8 }}>All Categories — Budget Overview</div>
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
-                <thead>
-                  <tr style={{ background: "#1e3a5f", color: "#fff" }}>
-                    {["Category", "Status", "2025 Budget", "2025 Actual", "2025 Variance", "2026 Budget", "YoY (Actual→Budget)"].map(h => (
-                      <th key={h} style={{ padding: "8px 10px", textAlign: "left", whiteSpace: "nowrap" }}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
+          {/* Budget Overview */}
+          <div style={{ marginTop:24 }}>
+            <div style={{ fontSize:13, fontWeight:700, color:"#374151", marginBottom:8 }}>All Categories — Budget Overview</div>
+            <div style={{ overflowX:"auto" }}>
+              <table style={{ width:"100%", borderCollapse:"collapse", fontSize:12 }}>
+                <thead><tr style={{ background:"#1e3a5f", color:"#fff" }}>
+                  {["Category","Status","2025 Budget","2025 Actual","2025 Variance","2026 Budget","YoY (Actual→Budget)"].map(h => <th key={h} style={{ padding:"8px 10px", textAlign:"left", whiteSpace:"nowrap" }}>{h}</th>)}
+                </tr></thead>
                 <tbody>
-                  {data.categories.map((c, i) => {
-                    const s = STATUS[c.status];
-                    const b26 = parseMoney(c.budget2026);
-                    const sp25 = parseMoney(c.spent2025);
-                    const b25 = parseMoney(c.budget2025);
-                    const variance25 = b25 !== null && sp25 !== null ? b25 - sp25 : null;
-                    const yoy = b26 !== null && sp25 !== null ? b26 - sp25 : null;
+                  {data.categories.map((c,i) => {
+                    const s = STATUS[c.status], b26=parseMoney(c.budget2026), sp25=parseMoney(c.spent2025), b25=parseMoney(c.budget2025);
+                    const v25 = b25!==null&&sp25!==null?b25-sp25:null, yoy = b26!==null&&sp25!==null?b26-sp25:null;
                     const isFood = foodIds.includes(c.id);
                     return (
-                      <tr key={c.id} style={{ background: c.id === activeTab ? "#eff6ff" : isFood ? (i % 2 === 0 ? "#fffbeb" : "#fef9ee") : (i % 2 === 0 ? "#f9fafb" : "#fff"), borderBottom: "1px solid #e5e7eb", cursor: "pointer" }}
-                        onClick={() => { setActiveTab(c.id); setExpandedSupplier(null); setAddingSupplier(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-                        <td style={{ padding: "7px 10px", fontWeight: c.id === activeTab ? 700 : 500 }}>{c.name}</td>
-                        <td style={{ padding: "7px 10px" }}><span style={{ padding: "2px 8px", borderRadius: 10, background: s.bg, color: s.color, fontWeight: 600, fontSize: 11 }}>{s.label}</span></td>
-                        <td style={{ padding: "7px 10px", color: "#374151" }}>{fmt(c.budget2025)}</td>
-                        <td style={{ padding: "7px 10px", color: "#374151" }}>{fmt(c.spent2025)}</td>
-                        <td style={{ padding: "7px 10px", fontWeight: 600, color: variance25 === null ? "#9ca3af" : variance25 >= 0 ? "#16a34a" : "#dc2626" }}>
-                          {variance25 === null ? "—" : `${variance25 >= 0 ? "+" : ""}${fmt(variance25)}`}
-                        </td>
-                        <td style={{ padding: "7px 10px", color: "#374151" }}>{fmt(c.budget2026)}</td>
-                        <td style={{ padding: "7px 10px", fontWeight: 600, color: yoy === null ? "#9ca3af" : yoy >= 0 ? "#16a34a" : "#dc2626" }}>
-                          {yoy === null ? "—" : `${yoy >= 0 ? "+" : ""}${fmt(yoy)}`}
-                        </td>
+                      <tr key={c.id} style={{ background:c.id===activeTab?"#eff6ff":isFood?(i%2===0?"#fffbeb":"#fef9ee"):(i%2===0?"#f9fafb":"#fff"), borderBottom:"1px solid #e5e7eb", cursor:"pointer" }}
+                        onClick={() => { setActiveTab(c.id); setExpandedSupplier(null); setAddingSupplier(false); window.scrollTo({top:0,behavior:"smooth"}); }}>
+                        <td style={{ padding:"7px 10px", fontWeight:c.id===activeTab?700:500 }}>{c.name}</td>
+                        <td style={{ padding:"7px 10px" }}><span style={{ padding:"2px 8px", borderRadius:10, background:s.bg, color:s.color, fontWeight:600, fontSize:11 }}>{s.label}</span></td>
+                        <td style={{ padding:"7px 10px" }}>{fmt(c.budget2025)}</td>
+                        <td style={{ padding:"7px 10px" }}>{fmt(c.spent2025)}</td>
+                        <td style={{ padding:"7px 10px", fontWeight:600, color:v25===null?"#9ca3af":v25>=0?"#16a34a":"#dc2626" }}>{v25===null?"—":`${v25>=0?"+":""}${fmt(v25)}`}</td>
+                        <td style={{ padding:"7px 10px" }}>{fmt(c.budget2026)}</td>
+                        <td style={{ padding:"7px 10px", fontWeight:600, color:yoy===null?"#9ca3af":yoy>=0?"#16a34a":"#dc2626" }}>{yoy===null?"—":`${yoy>=0?"+":""}${fmt(yoy)}`}</td>
                       </tr>
                     );
                   })}
-                  {(totalBudget > 0 || totalSpent2025 > 0 || totalBudget2025 > 0) && (
-                    <tr style={{ background: "#1e3a5f", color: "#fff", fontWeight: 700 }}>
-                      <td style={{ padding: "8px 10px" }}>TOTAL</td>
-                      <td style={{ padding: "8px 10px" }}></td>
-                      <td style={{ padding: "8px 10px" }}>{totalBudget2025 > 0 ? fmt(totalBudget2025) : "—"}</td>
-                      <td style={{ padding: "8px 10px" }}>{totalSpent2025 > 0 ? fmt(totalSpent2025) : "—"}</td>
-                      <td style={{ padding: "8px 10px", color: totalBudget2025 - totalSpent2025 >= 0 ? "#86efac" : "#fca5a5" }}>
-                        {totalBudget2025 > 0 && totalSpent2025 > 0 ? `${totalBudget2025 - totalSpent2025 >= 0 ? "+" : ""}${fmt(totalBudget2025 - totalSpent2025)}` : "—"}
-                      </td>
-                      <td style={{ padding: "8px 10px" }}>{totalBudget > 0 ? fmt(totalBudget) : "—"}</td>
-                      <td style={{ padding: "8px 10px", color: totalBudget - totalSpent2025 >= 0 ? "#86efac" : "#fca5a5" }}>
-                        {totalBudget > 0 && totalSpent2025 > 0 ? `${totalBudget - totalSpent2025 >= 0 ? "+" : ""}${fmt(totalBudget - totalSpent2025)}` : "—"}
-                      </td>
+                  {(totalBudget>0||totalSpent2025>0||totalBudget2025>0) && (
+                    <tr style={{ background:"#1e3a5f", color:"#fff", fontWeight:700 }}>
+                      <td style={{ padding:"8px 10px" }}>TOTAL</td><td style={{ padding:"8px 10px" }}></td>
+                      <td style={{ padding:"8px 10px" }}>{totalBudget2025>0?fmt(totalBudget2025):"—"}</td>
+                      <td style={{ padding:"8px 10px" }}>{totalSpent2025>0?fmt(totalSpent2025):"—"}</td>
+                      <td style={{ padding:"8px 10px", color:totalBudget2025-totalSpent2025>=0?"#86efac":"#fca5a5" }}>{totalBudget2025>0&&totalSpent2025>0?`${totalBudget2025-totalSpent2025>=0?"+":""}${fmt(totalBudget2025-totalSpent2025)}`:"—"}</td>
+                      <td style={{ padding:"8px 10px" }}>{totalBudget>0?fmt(totalBudget):"—"}</td>
+                      <td style={{ padding:"8px 10px", color:totalBudget-totalSpent2025>=0?"#86efac":"#fca5a5" }}>{totalBudget>0&&totalSpent2025>0?`${totalBudget-totalSpent2025>=0?"+":""}${fmt(totalBudget-totalSpent2025)}`:"—"}</td>
                     </tr>
                   )}
                 </tbody>
@@ -609,3 +498,8 @@ export default function App() {
     </div>
   );
 }
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
